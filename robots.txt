@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /partner-proof.html
+Sitemap: https://www.ccmotocrafts.in/sitemap.xml
