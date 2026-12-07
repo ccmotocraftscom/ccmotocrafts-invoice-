@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Owner Hub — Partner Profiles, Bills Counter &amp; Watermark Control | CC Motocrafts</title>
+<link rel="icon" href="icon-192.png" type="image/png">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #090D16; color: #F3F6FB; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: 18px 14px 48px; line-height: 1.45; }
+.wrap { max-width: 1160px; margin: 0 auto; }
+.card { background: #111827; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+h1 { font-size: 20px; font-weight: 900; color: #00E5FF; margin-bottom: 4px; }
+h2 { font-size: 16px; font-weight: 800; color: #FFB300; margin-bottom: 10px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.kpi { background: #0A101D; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 12px; }
+.kpi small { display: block; font-size: 11px; color: #9AA8BE; text-transform: uppercase; }
+.kpi strong { font-size: 22px; color: #fff; }
+input { background: #0A101D; color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 9px; padding: 10px; font-size: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 9px; padding: 9px 13px; font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: none; }
+.btn-cyan { background: #00E5FF; color: #04101B; }
+.btn-green { background: #22C55E; color: #052E16; }
+.btn-gold { background: #FFB300; color: #161002; }
+.btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+th, td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left; }
+th { color: #00E5FF; font-size: 11.5px; text-transform: uppercase; background: #172033; }
+.table-wrap { overflow-x: auto; }
+.pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+.pill-pro { background: rgba(34,197,94,0.16); color: #86EFAC; }
+.pill-free { background: rgba(255,179,0,0.16); color: #FFD54F; }
+.hidden { display: none; }
+.status { font-size: 12.5px; font-weight: 700; color: #00E5FF; margin-top: 8px; min-height: 18px; }
+@media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>CC Motocrafts — Owner Hub (Configured Profiles vs. Bills Generated)</h1>
+    <p style="font-size:12.5px;color:#9AA8BE;">Separate live counters for Configured Partner Profiles vs. Total Bills Generated, plus 1-click Temporary Free / Pro Partner watermark control.</p>
+  </div>
+
+  <div class="card" id="loginCard">
+    <h2>Owner PIN Unlock</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <input id="ownerPin" type="password" inputmode="numeric" maxlength="6" placeholder="Enter Owner PIN (default 8333)" style="flex:1;min-width:200px;">
+      <button type="button" id="unlockBtn" class="btn btn-cyan">🔓 Unlock Owner Hub</button>
+    </div>
+    <div id="loginStatus" class="status"></div>
+  </div>
+
+  <div id="dash" class="hidden">
+    <div class="kpi-grid">
+      <div class="kpi"><small>Configured Partner Profiles</small><strong id="kPartners" style="color:#00E5FF;">0</strong></div>
+      <div class="kpi"><small>Pro Partners (No Watermark)</small><strong id="kPro" style="color:#86EFAC;">0</strong></div>
+      <div class="kpi"><small>Total Bills Generated (All)</small><strong id="kInvs" style="color:#FFB300;">0</strong></div>
+      <div class="kpi"><small>Total Billed Value</small><strong id="kRev">₹0</strong></div>
+    </div>
+
+    <div class="card">
+      <h2>Generate Shareable Standalone Partner Billing Link</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input id="newPartnerCode" type="text" placeholder="e.g. PTR-HYD01" style="flex:1;min-width:180px;">
+        <button type="button" id="genLinkBtn" class="btn btn-gold">🔗 Copy Partner Link</button>
+        <a href="partner-billing.html?demo=1" target="_blank" rel="noopener" class="btn btn-outline">👁️ Open Demo Billing</a>
+      </div>
+      <div id="genStatus" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Configured Partner Profiles &amp; Individual Bill Counts</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Partner ID</th><th>Garage Name</th><th>Mode</th><th>Bills Count</th><th>Plan Status</th><th>Actions</th></tr></thead>
+          <tbody id="partnersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Partner Bills (All Garages)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Bill No</th><th>Date</th><th>Partner</th><th>Customer</th><th>Vehicle / Reg / KM</th><th>Total (₹)</th><th>Copy / Remarks</th></tr></thead>
+          <tbody id="invoicesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SB_PROJECTS = [
+    { url: 'https://mnwrebfyappibbnrkjct.supabase.co', key: 'sb_publishable__tSqrIUKNrSttvdG0PLk3g_4CnXeKw0' },
+    { url: 'https://xrrlbqxbgxmetrwgiwvk.supabase.co', key: 'sb_publishable_4s_UdA1rJTrF5aeCh__wCg_XZCyh1_I' }
+  ];
+  var activePin = '';
+
+  function sbHdrs(key) {
+    var h = { 'apikey': key, 'Content-Type': 'application/json' };
+    if (String(key).indexOf('eyJ') === 0) h['Authorization'] = 'Bearer ' + key;
+    return h;
+  }
+
+  async function sbRpc(fnName, body) {
+    for (var i = 0; i < SB_PROJECTS.length; i++) {
+      try {
+        var r = await fetch(SB_PROJECTS[i].url + '/rest/v1/rpc/' + fnName, {
+          method: 'POST', headers: sbHdrs(SB_PROJECTS[i].key), body: JSON.stringify(body)
+        });
+        if (r.ok) return await r.json();
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+
+  async function loadDashboard() {
+    var st = document.getElementById('loginStatus');
+    st.style.color = '#00E5FF'; st.textContent = 'Loading partner profiles & bills...';
+    var res = await sbRpc('owner_list_partners_and_invoices', { p_pin: activePin });
+    if (!res || !res.ok) {
+      st.style.color = '#FCA5A5'; st.textContent = (res && res.error) ? res.error : 'Invalid PIN or SQL RPC not run yet.';
+      return;
+    }
+    document.getElementById('loginCard').classList.add('hidden');
+    document.getElementById('dash').classList.remove('hidden');
+
+    var partners = Array.isArray(res.partners) ? res.partners : [];
+    var invoices = Array.isArray(res.invoices) ? res.invoices : [];
+    var proCnt = partners.filter(function (p) { return p.plan_tier === 'pro_partner'; }).length;
+    var revSum = invoices.reduce(function (acc, inv) { return acc + Number(inv.grand_total || 0); }, 0);
+
+    var countsByPartner = {};
+    invoices.forEach(function (inv) {
+      var pc = String(inv.partner_code || '').toUpperCase();
+      countsByPartner[pc] = (countsByPartner[pc] || 0) + 1;
+    });
+
+    document.getElementById('kPartners').textContent = partners.length;
+    document.getElementById('kPro').textContent = proCnt;
+    document.getElementById('kInvs').textContent = invoices.length;
+    document.getElementById('kRev').textContent = '₹' + revSum.toLocaleString('en-IN');
+
+    var pBody = document.getElementById('partnersBody');
+    pBody.innerHTML = partners.length ? '' : '<tr><td colspan="6" style="color:#9AA8BE;">No partners configured yet.</td></tr>';
+    partners.forEach(function (pr) {
+      var isPro = pr.plan_tier === 'pro_partner';
+      var nextTier = isPro ? 'temporary_free' : 'pro_partner';
+      var pc = String(pr.partner_code || '').toUpperCase();
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><strong>' + esc(pc) + '</strong></td>' +
+        '<td>' + esc(pr.garage_name) + '<br><small style="color:#9AA8BE;">' + esc(pr.partner_phone) + ' • ' + esc(pr.garage_address) + '</small></td>' +
+        '<td>' + esc(pr.service_mode) + '</td>' +
+        '<td><strong style="color:#FFB300;">' + (countsByPartner[pc] || 0) + '</strong></td>' +
+        '<td><span class="pill ' + (isPro ? 'pill-pro' : 'pill-free') + '">' + (isPro ? 'PRO (No Watermark)' : 'Temporary Free') + '</span></td>' +
+        '<td style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn ' + (isPro ? 'btn-gold' : 'btn-green') + '" data-toggle-plan="' + esc(pc) + '" data-next="' + nextTier + '">' + (isPro ? 'Set Temporary Free' : 'Upgrade to Pro') + '</button>' +
+          '<button type="button" class="btn btn-outline" data-copy-link="' + esc(pc) + '">Copy Link</button>' +
+        '</td>';
+      pBody.appendChild(tr);
+    });
+
+    pBody.querySelectorAll('[data-toggle-plan]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        b.disabled = true;
+        await sbRpc('owner_set_partner_plan', { p_pin: activePin, p_partner_code: b.dataset.togglePlan, p_plan_tier: b.dataset.next });
+        loadDashboard();
+      });
+    });
+    pBody.querySelectorAll('[data-copy-link]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var u = 'https://www.ccmotocrafts.in/partner-billing.html?partner=' + encodeURIComponent(b.dataset.copyLink);
+        navigator.clipboard && navigator.clipboard.writeText(u);
+        b.textContent = '✓ Copied!';
+        setTimeout(function () { b.textContent = 'Copy Link'; }, 1500);
+      });
+    });
+
+    var iBody = document.getElementById('invoicesBody');
+    iBody.innerHTML = invoices.length ? '' : '<tr><td colspan="7" style="color:#9AA8BE;">No bills generated yet.</td></tr>';
+    invoices.forEach(function (inv) {
+      var dt = inv.created_at ? new Date(inv.created_at).toLocaleDateString('en-IN') : '—';
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><strong>' + esc(inv.invoice_number) + '</strong></td>' +
+        '<td>' + dt + '</td>' +
+        '<td>' + esc(inv.garage_name || inv.partner_code) + '</td>' +
+        '<td>' + esc(inv.customer_name) + '<br><small style="color:#9AA8BE;">' + esc(inv.customer_phone) + '</small></td>' +
+        '<td>' + esc(inv.vehicle_model) + ' (' + esc(inv.vehicle_reg) + ')<br><small style="color:#9AA8BE;">KM: ' + esc(inv.odometer_km || '—') + '</small></td>' +
+        '<td><strong style="color:#FFB300;">₹' + Number(inv.grand_total || 0).toFixed(0) + '</strong></td>' +
+        '<td><span class="pill ' + (inv.print_copy_type === 'DUPLICATE' ? 'pill-free' : 'pill-pro') + '">' + esc(inv.print_copy_type || 'ORIGINAL') + '</span><br><small style="color:#9AA8BE;">' + esc(inv.custom_remarks || '—') + '</small></td>';
+      iBody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('unlockBtn').addEventListener('click', function () {
+    activePin = document.getElementById('ownerPin').value.trim();
+    loadDashboard();
+  });
+
+  document.getElementById('genLinkBtn').addEventListener('click', function () {
+    var code = (document.getElementById('newPartnerCode').value.trim().toUpperCase() || ('PTR-' + Math.floor(1000 + Math.random() * 9000))).replace(/[^A-Z0-9_-]/g, '');
+    document.getElementById('newPartnerCode').value = code;
+    var url = 'https://www.ccmotocrafts.in/partner-billing.html?partner=' + encodeURIComponent(code);
+    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+    document.getElementById('genStatus').textContent = '✓ Shareable Partner Link: ' + url;
+  });
+})();
+</script>
+</body>
+</html>

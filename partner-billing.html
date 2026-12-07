@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Partner Co-Branded Invoice &amp; Billing Portal | CC Motocrafts Ai Engine Labs Service</title>
+<link rel="icon" href="icon-192.png" type="image/png">
+<style>
+:root {
+  --bg: #090D16; --surface: #111827; --surface2: #172033;
+  --border: rgba(255,255,255,0.12); --text: #F3F6FB; --muted: #9AA8BE;
+  --cyan: #00E5FF; --gold: #FFB300; --green: #22C55E;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: 14px 12px 48px; line-height: 1.45; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+.badge-free { background: rgba(255,179,0,0.16); color: #FFD54F; border: 1px solid rgba(255,179,0,0.45); }
+.badge-pro { background: rgba(34,197,94,0.16); color: #86EFAC; border: 1px solid rgba(34,197,94,0.45); }
+.stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.stat-box { background: #0A101D; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.stat-box small { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.stat-box strong { font-size: 20px; color: #fff; }
+h1 { font-size: 19px; font-weight: 900; color: var(--cyan); }
+h2 { font-size: 15.5px; font-weight: 800; color: var(--gold); margin-bottom: 10px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.full { grid-column: 1 / -1; }
+label { font-size: 12px; font-weight: 700; color: #CBD5E1; display: block; margin-bottom: 4px; }
+input, select, textarea { width: 100%; background: #0A101D; color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 9px; padding: 9.5px 10px; font-size: 14px; font-family: inherit; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-weight: 800; cursor: pointer; text-decoration: none; }
+.btn-cyan { background: var(--cyan); color: #04101B; }
+.btn-gold { background: var(--gold); color: #161002; }
+.btn-green { background: var(--green); color: #052E16; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: #fff; }
+.btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.chip { border: 1px solid rgba(0,229,255,0.35); background: #0A101D; color: #CBD5E1; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.chip:hover { border-color: var(--cyan); color: var(--cyan); }
+.sig-wrap { background: #fff; border-radius: 10px; border: 1px solid #cbd5e1; overflow: hidden; touch-action: none; }
+#sigCanvas { width: 100%; height: 130px; display: block; cursor: crosshair; }
+.items-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+.items-table th, .items-table td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+.items-table th { color: var(--cyan); font-size: 11.5px; text-transform: uppercase; }
+.status { font-size: 12.5px; font-weight: 700; color: var(--cyan); margin-top: 8px; min-height: 18px; }
+.hidden { display: none !important; }
+
+/* CO-BRANDED PRINTABLE INVOICE SHEET */
+.invoice-sheet {
+  position: relative; background: #fff; color: #0f172a; border-radius: 12px;
+  padding: 22px; overflow: hidden; border: 1px solid #cbd5e1;
+}
+.inv-watermark {
+  position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center;
+  transform: rotate(-28deg); font-size: 24px; font-weight: 900; color: rgba(15,23,42,0.08);
+  text-align: center; letter-spacing: 1px; z-index: 1; padding: 20px;
+}
+.invoice-sheet.pro-plan .inv-watermark,
+.invoice-sheet.pro-plan .inv-trial-footer { display: none !important; }
+.inv-content { position: relative; z-index: 2; }
+.dup-stamp {
+  display: inline-block; padding: 3px 10px; border: 2px solid #dc2626; color: #dc2626;
+  font-size: 12px; font-weight: 900; letter-spacing: 1px; border-radius: 6px; margin-bottom: 6px;
+}
+.inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.inv-brand { display: flex; align-items: center; gap: 10px; }
+.inv-brand img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+.inv-brand h3 { font-size: 17px; font-weight: 900; color: #0f172a; line-height: 1.2; }
+.inv-brand p { font-size: 11.5px; color: #475569; }
+.inv-meta { text-align: right; font-size: 12px; color: #334155; }
+.inv-meta strong { font-size: 14px; color: #0f172a; display: block; }
+.inv-box-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; font-size: 12.5px; }
+.inv-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; }
+.inv-box small { display: block; font-size: 10.5px; text-transform: uppercase; color: #64748b; font-weight: 800; margin-bottom: 3px; }
+.inv-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12.5px; }
+.inv-table th { background: #0f172a; color: #fff; padding: 8px; text-align: left; font-size: 11.5px; }
+.inv-table td { padding: 8px; border-bottom: 1px solid #e2e8f0; }
+.inv-remarks-box { background: #fffbeb; border: 1px solid #f59e0b; border-radius: 8px; padding: 9px 12px; font-size: 12px; color: #78350f; margin: 10px 0 12px; }
+.inv-totals { margin-left: auto; width: 260px; max-width: 100%; font-size: 13px; }
+.inv-totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+.inv-totals .grand { border-top: 2px solid #0f172a; margin-top: 4px; padding-top: 6px; font-size: 16px; font-weight: 900; }
+.inv-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; border-top: 1px solid #cbd5e1; margin-top: 16px; padding-top: 12px; flex-wrap: wrap; }
+.inv-partner-info { font-size: 12px; color: #334155; max-width: 380px; }
+.inv-sig { text-align: center; min-width: 160px; }
+.inv-sig img { max-height: 58px; max-width: 180px; margin: 0 auto 4px; display: block; object-fit: contain; }
+.inv-trial-footer { margin-top: 12px; text-align: center; font-size: 11px; font-weight: 800; color: #475569; border-top: 1px dashed #cbd5e1; padding-top: 8px; }
+
+@media (max-width: 720px) {
+  .grid, .grid-3, .inv-box-grid, .stats-strip { grid-template-columns: 1fr; }
+  .inv-meta { text-align: left; }
+}
+@media print {
+  body { background: #fff !important; padding: 0 !important; }
+  .no-print { display: none !important; }
+  .invoice-sheet { border: 0 !important; border-radius: 0 !important; padding: 8mm !important; box-shadow: none !important; }
+  body.thermal-80 .invoice-sheet { width: 76mm !important; padding: 3mm !important; font-size: 11px !important; }
+  body.thermal-58 .invoice-sheet { width: 54mm !important; padding: 2mm !important; font-size: 10px !important; }
+  body.thermal-80 .inv-box-grid, body.thermal-58 .inv-box-grid { grid-template-columns: 1fr !important; }
+  body.thermal-80 .inv-totals, body.thermal-58 .inv-totals { width: 100% !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card no-print">
+    <div class="topbar">
+      <div>
+        <h1>Partner Co-Branded Invoice &amp; Billing Portal (Standalone)</h1>
+        <div style="font-size:12px;color:var(--muted);">Partner ID: <strong id="hdrPartnerCode" style="color:#fff;">—</strong> • Manual Partner Billing Only (HP / Epson / Canon / Brother / TVS / Bixolon / Zebra Ready)</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="planBadge" class="badge badge-free">Temporary / Free Plan (Watermark Active)</span>
+        <button type="button" id="editProfileToggleBtn" class="btn btn-outline btn-sm hidden">⚙️ Edit Garage Profile</button>
+      </div>
+    </div>
+    <div class="stats-strip">
+      <div class="stat-box"><small>Configured Partner Profiles</small><strong id="statProfiles" style="color:var(--cyan);">—</strong></div>
+      <div class="stat-box"><small>Total Bills Generated (All Partners)</small><strong id="statAllBills" style="color:var(--gold);">—</strong></div>
+      <div class="stat-box"><small>This Partner's Bills</small><strong id="statMyBills" style="color:var(--green);">—</strong></div>
+    </div>
+  </div>
+
+  <!-- 1. ONE-TIME PARTNER PROFILE SETUP -->
+  <div class="card no-print" id="profileCard">
+    <h2>1. One-Time Partner Garage Profile Setup (Saved Permanently)</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Enter your workshop details &amp; authorized signature once—every future invoice auto-fills cleanly.</p>
+    <form id="profileForm" class="grid">
+      <div>
+        <label for="profMode">Service Brand Mode *</label>
+        <select id="profMode" required>
+          <option value="2W">2W — CC Motocrafts Ai Engine Labs Service</option>
+          <option value="4W">4W — CarS CareS Motocrafts Ai Engine Labs Service</option>
+        </select>
+      </div>
+      <div>
+        <label for="profGarage">Partner Garage Name *</label>
+        <input id="profGarage" type="text" required placeholder="e.g. Apex Precision Motors">
+      </div>
+      <div class="full">
+        <label for="profAddress">Garage Address &amp; Area / PIN *</label>
+        <input id="profAddress" type="text" required placeholder="e.g. Plot 14, Manikonda, Hyderabad 500089">
+      </div>
+      <div>
+        <label for="profPhone">Partner Contact Number *</label>
+        <input id="profPhone" type="tel" inputmode="numeric" maxlength="12" required placeholder="10-digit partner phone">
+      </div>
+      <div>
+        <label for="profGstin">Optional GSTIN</label>
+        <input id="profGstin" type="text" placeholder="e.g. 36ABCDE1234F1Z5 (leave blank if N/A)">
+      </div>
+      <div class="full" style="display:flex;align-items:center;gap:8px;">
+        <input id="profGstOn" type="checkbox" style="width:16px;height:16px;">
+        <label for="profGstOn" style="margin:0;">Enable 18% GST on bills by default (can also toggle per invoice)</label>
+      </div>
+      <div class="full">
+        <label>Authorized Digital Signature (Draw with finger/mouse OR upload image)</label>
+        <div class="sig-wrap"><canvas id="sigCanvas" width="600" height="130"></canvas></div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="clearSigBtn" class="btn btn-outline btn-sm">Clear Signature</button>
+          <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+            📤 Upload Signature Image
+            <input id="sigUpload" type="file" accept="image/*" style="display:none;">
+          </label>
+          <span id="sigStatus" style="font-size:12px;color:#86EFAC;"></span>
+        </div>
+      </div>
+      <div class="full">
+        <button type="submit" class="btn btn-cyan" style="width:100%;">💾 Save Partner Profile Permanently &amp; Start Billing</button>
+        <div id="profStatus" class="status"></div>
+      </div>
+    </form>
+  </div>
+
+  <!-- 2. UNLIMITED ITEMIZED INVOICE BUILDER -->
+  <div class="card no-print hidden" id="billingCard">
+    <h2>2. Create New Co-Branded Invoice</h2>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div><label for="invNo">Auto Billing / Invoice No.</label><input id="invNo" type="text" placeholder="CC-INV-0001"></div>
+      <div><label for="invPayMode">Payment Mode</label><select id="invPayMode"><option>UPI / GPay / PhonePe</option><option>Cash</option><option>Card</option><option>Bank Transfer</option></select></div>
+      <div>
+        <label for="printCopyMode">Print Copy Mode</label>
+        <select id="printCopyMode">
+          <option value="ORIGINAL">Original / 1st Print</option>
+          <option value="DUPLICATE">2nd Print / Duplicate Copy (DUPLICATE Stamp)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-bottom:10px;">
+      <div><label for="cName">Customer Name (Customer Ka Naam) *</label><input id="cName" type="text" placeholder="Customer full name"></div>
+      <div><label for="cPhone">Customer Mobile (Customer Ka Number) *</label><input id="cPhone" type="tel" inputmode="numeric" maxlength="12" placeholder="10-digit WhatsApp number"></div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:12px;">
+      <div><label for="vModel">Vehicle Name (Gadi Ka Naam) *</label><input id="vModel" type="text" placeholder="e.g. Royal Enfield Classic 350 / Creta"></div>
+      <div><label for="vReg">Vehicle Number (Gadi Ka Number) *</label><input id="vReg" type="text" placeholder="e.g. TS09AB1234"></div>
+      <div><label for="vKm">Kilometre (Odometer Reading) *</label><input id="vKm" type="text" inputmode="numeric" placeholder="e.g. 24,580 km"></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="font-size:13.5px;color:var(--cyan);">Itemized Spare Parts &amp; Labour</strong>
+      <button type="button" id="addItemBtn" class="btn btn-outline btn-sm">+ Add Part / Labour Row</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="items-table">
+        <thead><tr><th style="width:48%;">Part / Labour Description</th><th style="width:14%;">Qty</th><th style="width:20%;">Rate (₹)</th><th style="width:14%;">Total</th><th style="width:4%;"></th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="grid" style="margin-top:12px;">
+      <div><label for="invDiscount">Discount (₹)</label><input id="invDiscount" type="number" min="0" value="0"></div>
+      <div style="display:flex;align-items:center;gap:8px;padding-top:20px;">
+        <input id="invGstToggle" type="checkbox" style="width:17px;height:17px;">
+        <label for="invGstToggle" style="margin:0;">Apply 18% GST (9% CGST + 9% SGST)</label>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label for="customRemarks">Custom Condition / Remarks / No-Warranty / Imported Note (Printed on Invoice)</label>
+      <div class="chip-row">
+        <button type="button" class="chip" data-remark="No warranty on this item/work.">+ No warranty on this item/work</button>
+        <button type="button" class="chip" data-remark="Imported / customer-requested part — no guarantee.">+ Imported / customer-requested part</button>
+        <button type="button" class="chip" data-remark="Old replaced parts returned to customer.">+ Old parts returned</button>
+      </div>
+      <textarea id="customRemarks" rows="2" placeholder="Type any custom condition, no-warranty note, or imported part remark..."></textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+      <button type="button" id="saveBillBtn" class="btn btn-cyan" style="flex:1.2;">🧾 Generate &amp; Save Invoice</button>
+      <button type="button" id="printA4Btn" class="btn btn-gold">🖨️ A4 Print / PDF</button>
+      <button type="button" id="print80Btn" class="btn btn-outline">🧾 80mm Thermal</button>
+      <button type="button" id="print58Btn" class="btn btn-outline">🧾 58mm Thermal</button>
+      <a id="waInvoiceBtn" href="#" target="_blank" rel="noopener" class="btn btn-green">📲 Send on Customer WhatsApp</a>
+    </div>
+    <div id="billStatus" class="status"></div>
+  </div>
+
+  <!-- 3. LIVE CO-BRANDED PRINTABLE INVOICE PREVIEW -->
+  <div class="invoice-sheet" id="invoicePreview">
+    <div class="inv-watermark" id="invWatermark">Powered by CC Motocrafts Ai Engine Labs Service | www.ccmotocrafts.in</div>
+    <div class="inv-content">
+      <div id="dupStamp" class="dup-stamp hidden">DUPLICATE / 2ND PRINT</div>
+      <div class="inv-head">
+        <div class="inv-brand">
+          <img id="pLogo" src="logo-2w.webp" alt="Platform Logo">
+          <div>
+            <h3 id="pBrandName">CC Motocrafts Ai Engine Labs Service</h3>
+            <p>www.ccmotocrafts.in • Support: +91 8333084261 • info@ccmotocrafts.in</p>
+            <p>MSME Registration: <strong>UDYAM-TS-02-0387659</strong> • Verified Partner Workshop Network</p>
+          </div>
+        </div>
+        <div class="inv-meta">
+          <strong id="pCopyTitle">TAX / SERVICE INVOICE (ORIGINAL)</strong>
+          <div>Bill No: <strong id="pInvNo" style="display:inline;font-size:13px;">CC-INV-0001</strong></div>
+          <div>Partner Ref: <span id="pPartnerRef">—</span></div>
+          <div>Date: <span id="pInvDate">—</span> | <span id="pPayMode">UPI</span></div>
+        </div>
+      </div>
+
+      <div class="inv-box-grid">
+        <div class="inv-box">
+          <small>Customer Details</small>
+          <strong id="pCustName">—</strong><br>
+          Mobile: <span id="pCustPhone">—</span>
+        </div>
+        <div class="inv-box">
+          <small>Vehicle Details</small>
+          <strong id="pVehModel">—</strong><br>
+          Reg No: <strong id="pVehReg">—</strong> &nbsp;|&nbsp; Odometer: <strong id="pVehKm">—</strong>
+        </div>
+      </div>
+
+      <table class="inv-table">
+        <thead><tr><th>#</th><th>Part / Service Description</th><th>Qty</th><th>Rate (₹)</th><th>Amount (₹)</th></tr></thead>
+        <tbody id="pItemsBody"></tbody>
+      </table>
+
+      <div id="pRemarksBox" class="inv-remarks-box hidden">
+        <strong>Condition / Remarks &amp; Terms:</strong> <span id="pRemarksText"></span>
+      </div>
+
+      <div class="inv-totals">
+        <div><span>Subtotal</span><strong id="pSub">₹0.00</strong></div>
+        <div><span>Discount</span><strong id="pDisc">- ₹0.00</strong></div>
+        <div id="pGstRow" class="hidden"><span>GST (18%)</span><strong id="pGst">₹0.00</strong></div>
+        <div class="grand"><span>Grand Total</span><span id="pGrand">₹0.00</span></div>
+      </div>
+
+      <div class="inv-footer">
+        <div class="inv-partner-info">
+          <div style="font-size:10.5px;text-transform:uppercase;color:#64748b;font-weight:800;">Authorized Partner Garage</div>
+          <strong id="pGarageName" style="font-size:14px;color:#0f172a;">—</strong><br>
+          <span id="pGarageAddr">—</span><br>
+          Phone: <span id="pGaragePhone">—</span> <span id="pGarageGstin"></span>
+        </div>
+        <div class="inv-sig">
+          <img id="pSigImg" src="" alt="Authorized Signature" class="hidden">
+          <div style="border-top:1px solid #334155;padding-top:4px;font-size:11.5px;font-weight:700;">Authorized Partner Signature</div>
+        </div>
+      </div>
+
+      <div class="inv-trial-footer" id="invTrialFooter">Powered by CC Motocrafts Ai Engine Labs Service | www.ccmotocrafts.in</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SB_PROJECTS = [
+    { url: 'https://mnwrebfyappibbnrkjct.supabase.co', key: 'sb_publishable__tSqrIUKNrSttvdG0PLk3g_4CnXeKw0' },
+    { url: 'https://xrrlbqxbgxmetrwgiwvk.supabase.co', key: 'sb_publishable_4s_UdA1rJTrF5aeCh__wCg_XZCyh1_I' }
+  ];
+  var BRAND_2W = 'CC Motocrafts Ai Engine Labs Service';
+  var BRAND_4W = 'CarS CareS Motocrafts Ai Engine Labs Service';
+
+  function sbHdrs(key) {
+    var h = { 'apikey': key, 'Content-Type': 'application/json' };
+    if (String(key).indexOf('eyJ') === 0) h['Authorization'] = 'Bearer ' + key;
+    return h;
+  }
+
+  async function sbRpc(fnName, body) {
+    for (var i = 0; i < SB_PROJECTS.length; i++) {
+      try {
+        var r = await fetch(SB_PROJECTS[i].url + '/rest/v1/rpc/' + fnName, {
+          method: 'POST', headers: sbHdrs(SB_PROJECTS[i].key), body: JSON.stringify(body)
+        });
+        if (r.ok) return await r.json();
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  var q = new URLSearchParams(location.search);
+  var isDemo = q.get('demo') === '1';
+  var partnerCode = (q.get('partner') || '').trim().toUpperCase();
+  if (!partnerCode) {
+    partnerCode = isDemo ? 'DEMO-PARTNER' : (localStorage.getItem('cc_partner_code') || ('PTR-' + Math.floor(1000 + Math.random() * 9000)));
+  }
+  try { localStorage.setItem('cc_partner_code', partnerCode); } catch (e) {}
+  document.getElementById('hdrPartnerCode').textContent = partnerCode;
+
+  var profile = null;
+  var sigDataUrl = '';
+  var items = [
+    { desc: 'Periodic Engine Service & Multi-Point Inspection', qty: 1, rate: 799 },
+    { desc: 'Engine Oil & Filter Replacement', qty: 1, rate: 650 }
+  ];
+
+  // Signature Canvas Pad
+  var canvas = document.getElementById('sigCanvas');
+  var ctx = canvas.getContext('2d');
+  var drawing = false;
+  ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
+  function getPos(ev) {
+    var rect = canvas.getBoundingClientRect();
+    var pt = ev.touches ? ev.touches[0] : ev;
+    return { x: (pt.clientX - rect.left) * (canvas.width / rect.width), y: (pt.clientY - rect.top) * (canvas.height / rect.height) };
+  }
+  function startDraw(ev) { drawing = true; var p = getPos(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); ev.preventDefault(); }
+  function moveDraw(ev) { if (!drawing) return; var p = getPos(ev); ctx.lineTo(p.x, p.y); ctx.stroke(); sigDataUrl = canvas.toDataURL('image/png'); document.getElementById('sigStatus').textContent = '✓ Signature captured'; ev.preventDefault(); }
+  function endDraw() { drawing = false; }
+  canvas.addEventListener('mousedown', startDraw); canvas.addEventListener('mousemove', moveDraw); window.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false }); canvas.addEventListener('touchmove', moveDraw, { passive: false }); window.addEventListener('touchend', endDraw);
+
+  document.getElementById('clearSigBtn').addEventListener('click', function () {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    sigDataUrl = '';
+    document.getElementById('sigStatus').textContent = 'Signature cleared';
+  });
+
+  document.getElementById('sigUpload').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+        var nw = img.width * scale, nh = img.height * scale;
+        ctx.drawImage(img, (canvas.width - nw) / 2, (canvas.height - nh) / 2, nw, nh);
+        sigDataUrl = canvas.toDataURL('image/png');
+        document.getElementById('sigStatus').textContent = '✓ Signature image loaded';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function applyStats(stats) {
+    if (!stats || !stats.ok) return;
+    document.getElementById('statProfiles').textContent = stats.total_partner_profiles;
+    document.getElementById('statAllBills').textContent = stats.total_bills_all;
+    document.getElementById('statMyBills').textContent = stats.partner_bill_count;
+    if (stats.next_invoice_number && !document.getElementById('invNo').dataset.userEdited) {
+      document.getElementById('invNo').value = stats.next_invoice_number;
+    }
+  }
+
+  async function refreshStats() {
+    var s = await sbRpc('get_partner_billing_stats', { p_partner_code: partnerCode });
+    if (s && s.ok) {
+      applyStats(s);
+    } else {
+      var locSeq = Number(localStorage.getItem('cc_inv_seq_global') || '0') + 1;
+      document.getElementById('invNo').value = 'CC-INV-' + String(locSeq).padStart(4, '0');
+    }
+  }
+
+  function applyPlanUI(tier, mode) {
+    var isPro = !isDemo && tier === 'pro_partner';
+    var brand = mode === '4W' ? BRAND_4W : BRAND_2W;
+    var sheet = document.getElementById('invoicePreview');
+    var badge = document.getElementById('planBadge');
+    sheet.classList.toggle('pro-plan', isPro);
+    if (isPro) {
+      badge.className = 'badge badge-pro';
+      badge.textContent = '✓ Pro Partner Plan (Clean Co-Branded Invoice)';
+    } else {
+      badge.className = 'badge badge-free';
+      badge.textContent = isDemo ? 'Demo Preview (Watermark Active)' : 'Temporary / Free Plan (Watermark Active)';
+    }
+    document.getElementById('invWatermark').textContent = 'Powered by ' + brand + ' | www.ccmotocrafts.in';
+    document.getElementById('invTrialFooter').textContent = 'Powered by ' + brand + ' | www.ccmotocrafts.in';
+  }
+
+  function renderItemsEditor() {
+    var tbody = document.getElementById('itemsBody');
+    tbody.innerHTML = '';
+    items.forEach(function (it, idx) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><input type="text" value="' + String(it.desc).replace(/"/g, '&quot;') + '" data-f="desc" data-i="' + idx + '"></td>' +
+        '<td><input type="number" min="1" value="' + it.qty + '" data-f="qty" data-i="' + idx + '"></td>' +
+        '<td><input type="number" min="0" value="' + it.rate + '" data-f="rate" data-i="' + idx + '"></td>' +
+        '<td><strong>₹' + (Number(it.qty || 0) * Number(it.rate || 0)).toFixed(0) + '</strong></td>' +
+        '<td><button type="button" data-del="' + idx + '" style="background:transparent;border:0;color:#FCA5A5;cursor:pointer;font-weight:800;">✕</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('input').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var i = Number(inp.dataset.i), f = inp.dataset.f;
+        items[i][f] = f === 'desc' ? inp.value : Number(inp.value || 0);
+        renderPreview();
+      });
+    });
+    tbody.querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (items.length <= 1) return;
+        items.splice(Number(b.dataset.del), 1);
+        renderItemsEditor();
+        renderPreview();
+      });
+    });
+  }
+
+  function calcTotals() {
+    var sub = items.reduce(function (acc, it) { return acc + (Number(it.qty || 0) * Number(it.rate || 0)); }, 0);
+    var disc = Math.max(0, Number(document.getElementById('invDiscount').value || 0));
+    var taxable = Math.max(0, sub - disc);
+    var gstOn = document.getElementById('invGstToggle').checked;
+    var gstRate = gstOn ? 18 : 0;
+    var gstAmt = gstOn ? taxable * 0.18 : 0;
+    var grand = taxable + gstAmt;
+    return { sub: sub, disc: disc, gstRate: gstRate, gstAmt: gstAmt, grand: grand };
+  }
+
+  function renderPreview() {
+    var prof = profile || {
+      service_mode: '2W', garage_name: 'Your Partner Garage', garage_address: 'Hyderabad, Telangana',
+      partner_phone: '', gstin: '', plan_tier: 'temporary_free', signature_data: sigDataUrl
+    };
+    var is4W = prof.service_mode === '4W';
+    var brand = is4W ? BRAND_4W : BRAND_2W;
+    applyPlanUI(prof.plan_tier, prof.service_mode);
+
+    var isDup = document.getElementById('printCopyMode').value === 'DUPLICATE';
+    document.getElementById('dupStamp').classList.toggle('hidden', !isDup);
+    document.getElementById('pCopyTitle').textContent = isDup ? 'TAX / SERVICE INVOICE (DUPLICATE / 2ND PRINT)' : 'TAX / SERVICE INVOICE (ORIGINAL)';
+
+    document.getElementById('pLogo').src = is4W ? 'logo-4w.webp' : 'logo-2w.webp';
+    document.getElementById('pBrandName').textContent = brand;
+    document.getElementById('pInvNo').textContent = document.getElementById('invNo').value || 'CC-INV-0001';
+    document.getElementById('pPartnerRef').textContent = partnerCode + ' (' + prof.service_mode + ')';
+    document.getElementById('pInvDate').textContent = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    document.getElementById('pPayMode').textContent = document.getElementById('invPayMode').value;
+    document.getElementById('pCustName').textContent = document.getElementById('cName').value.trim() || 'Customer Name';
+    document.getElementById('pCustPhone').textContent = document.getElementById('cPhone').value.trim() || 'Mobile Number';
+    document.getElementById('pVehModel').textContent = document.getElementById('vModel').value.trim() || 'Vehicle Name';
+    document.getElementById('pVehReg').textContent = (document.getElementById('vReg').value.trim() || '—').toUpperCase();
+    document.getElementById('pVehKm').textContent = document.getElementById('vKm').value.trim() || '—';
+
+    var pBody = document.getElementById('pItemsBody');
+    pBody.innerHTML = '';
+    items.forEach(function (it, i) {
+      var amt = Number(it.qty || 0) * Number(it.rate || 0);
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + String(it.desc || '').replace(/</g, '&lt;') + '</td><td>' + it.qty + '</td><td>₹' + Number(it.rate || 0).toFixed(2) + '</td><td>₹' + amt.toFixed(2) + '</td>';
+      pBody.appendChild(tr);
+    });
+
+    var rem = document.getElementById('customRemarks').value.trim();
+    document.getElementById('pRemarksBox').classList.toggle('hidden', !rem);
+    document.getElementById('pRemarksText').textContent = rem;
+
+    var t = calcTotals();
+    document.getElementById('pSub').textContent = '₹' + t.sub.toFixed(2);
+    document.getElementById('pDisc').textContent = '- ₹' + t.disc.toFixed(2);
+    document.getElementById('pGstRow').classList.toggle('hidden', t.gstRate === 0);
+    document.getElementById('pGst').textContent = '₹' + t.gstAmt.toFixed(2);
+    document.getElementById('pGrand').textContent = '₹' + t.grand.toFixed(2);
+
+    document.getElementById('pGarageName').textContent = prof.garage_name || '—';
+    document.getElementById('pGarageAddr').textContent = prof.garage_address || '—';
+    document.getElementById('pGaragePhone').textContent = prof.partner_phone || '—';
+    document.getElementById('pGarageGstin').textContent = prof.gstin ? (' | GSTIN: ' + prof.gstin) : '';
+
+    var sigImg = document.getElementById('pSigImg');
+    var finalSig = prof.signature_data || sigDataUrl;
+    if (finalSig) { sigImg.src = finalSig; sigImg.classList.remove('hidden'); }
+    else { sigImg.classList.add('hidden'); }
+
+    var digits = (document.getElementById('cPhone').value || '').replace(/[^0-9]/g, '');
+    var custWa = digits.length === 10 ? ('91' + digits) : digits;
+    var nl = String.fromCharCode(10);
+    var waLines = [
+      'Hello ' + (document.getElementById('cName').value.trim() || 'Customer') + ',',
+      'Thank you for servicing with ' + brand + ' (Partner: ' + (prof.garage_name || '') + ').',
+      'Bill No: ' + (document.getElementById('invNo').value || 'CC-INV-0001') + (isDup ? ' [DUPLICATE / 2ND PRINT]' : ''),
+      'Vehicle: ' + (document.getElementById('vModel').value.trim() || '') + ' (' + (document.getElementById('vReg').value.trim().toUpperCase() || '') + ' | ' + (document.getElementById('vKm').value.trim() || '') + ')',
+      'Grand Total: ₹' + t.grand.toFixed(2) + ' (' + document.getElementById('invPayMode').value + ')'
+    ];
+    if (rem) waLines.push('Remarks: ' + rem);
+    waLines.push('Share your service review: https://www.ccmotocrafts.in/#reviews');
+    document.getElementById('waInvoiceBtn').href = custWa ? ('https://wa.me/' + custWa + '?text=' + encodeURIComponent(waLines.join(nl))) : '#';
+  }
+
+  function openBillingMode(prof) {
+    profile = prof;
+    document.getElementById('profileCard').classList.add('hidden');
+    document.getElementById('billingCard').classList.remove('hidden');
+    document.getElementById('editProfileToggleBtn').classList.remove('hidden');
+    document.getElementById('invGstToggle').checked = Boolean(prof.gst_enabled);
+    renderItemsEditor();
+    refreshStats().then(renderPreview);
+  }
+
+  document.getElementById('editProfileToggleBtn').addEventListener('click', function () {
+    document.getElementById('profileCard').classList.toggle('hidden');
+  });
+
+  document.querySelectorAll('[data-remark]').forEach(function (ch) {
+    ch.addEventListener('click', function () {
+      var box = document.getElementById('customRemarks');
+      box.value = box.value.trim() ? (box.value.trim() + ' ' + ch.dataset.remark) : ch.dataset.remark;
+      renderPreview();
+    });
+  });
+
+  document.getElementById('profileForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var st = document.getElementById('profStatus');
+    var payload = {
+      partner_code: partnerCode,
+      service_mode: document.getElementById('profMode').value,
+      garage_name: document.getElementById('profGarage').value.trim(),
+      garage_address: document.getElementById('profAddress').value.trim(),
+      partner_phone: document.getElementById('profPhone').value.replace(/[^0-9]/g, ''),
+      gstin: document.getElementById('profGstin').value.trim().toUpperCase(),
+      gst_enabled: document.getElementById('profGstOn').checked,
+      signature_data: sigDataUrl || (profile && profile.signature_data) || ''
+    };
+    if (!payload.garage_name || !payload.garage_address || payload.partner_phone.length < 10) {
+      st.style.color = '#FCA5A5'; st.textContent = 'Enter Garage Name, Address, and 10-digit Contact Number.'; return;
+    }
+    st.style.color = '#00E5FF'; st.textContent = 'Saving partner profile permanently...';
+    var res = await sbRpc('upsert_partner_profile', { p_payload: payload });
+    var savedProf = (res && res.ok && res.profile) ? res.profile : Object.assign({ plan_tier: 'temporary_free' }, payload);
+    try { localStorage.setItem('cc_partner_profile_' + partnerCode, JSON.stringify(savedProf)); } catch (err) {}
+    st.style.color = '#86EFAC'; st.textContent = '✓ Profile saved! Ready for unlimited billing.';
+    openBillingMode(savedProf);
+  });
+
+  document.getElementById('addItemBtn').addEventListener('click', function () {
+    items.push({ desc: '', qty: 1, rate: 0 });
+    renderItemsEditor();
+    renderPreview();
+  });
+
+  ['invNo', 'invPayMode', 'printCopyMode', 'cName', 'cPhone', 'vModel', 'vReg', 'vKm', 'invDiscount', 'invGstToggle', 'customRemarks'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', renderPreview);
+    document.getElementById(id).addEventListener('change', renderPreview);
+  });
+
+  document.getElementById('saveBillBtn').addEventListener('click', async function () {
+    var st = document.getElementById('billStatus');
+    var cname = document.getElementById('cName').value.trim();
+    var cphone = document.getElementById('cPhone').value.replace(/[^0-9]/g, '');
+    var vmodel = document.getElementById('vModel').value.trim();
+    var vreg = document.getElementById('vReg').value.trim().toUpperCase();
+    var vkm = document.getElementById('vKm').value.trim();
+    if (!cname || cphone.length < 10 || !vmodel || !vreg || !vkm) {
+      st.style.color = '#FCA5A5'; st.textContent = 'Enter Customer Name, 10-digit Mobile, Vehicle Name, Vehicle Number, and Kilometre reading.'; return;
+    }
+    var t = calcTotals();
+    var invNo = document.getElementById('invNo').value.trim();
+    var copyMode = document.getElementById('printCopyMode').value;
+    st.style.color = '#00E5FF'; st.textContent = 'Saving invoice & updating counters...';
+    var res = await sbRpc('create_partner_invoice', {
+      p_payload: {
+        invoice_number: invNo,
+        partner_code: partnerCode,
+        service_mode: profile.service_mode,
+        garage_name: profile.garage_name,
+        customer_name: cname,
+        customer_phone: cphone,
+        vehicle_model: vmodel,
+        vehicle_reg: vreg,
+        odometer_km: vkm,
+        custom_remarks: document.getElementById('customRemarks').value.trim(),
+        print_copy_type: copyMode,
+        items: items,
+        subtotal: t.sub,
+        discount: t.disc,
+        gst_rate: t.gstRate,
+        gst_amount: t.gstAmt,
+        grand_total: t.grand
+      }
+    });
+    if (res && res.ok) {
+      if (res.plan_tier) profile.plan_tier = res.plan_tier;
+      document.getElementById('invNo').value = res.invoice_number;
+      if (res.stats) {
+        document.getElementById('statProfiles').textContent = res.stats.total_partner_profiles;
+        document.getElementById('statAllBills').textContent = res.stats.total_bills_all;
+        document.getElementById('statMyBills').textContent = res.stats.partner_bill_count;
+      }
+      st.style.color = '#86EFAC'; st.textContent = '✓ Bill ' + res.invoice_number + ' saved! Ready for A4 / 80mm / 58mm Print or WhatsApp.';
+      renderPreview();
+    } else {
+      var locSeq = Number(localStorage.getItem('cc_inv_seq_global') || '0') + 1;
+      try { localStorage.setItem('cc_inv_seq_global', String(locSeq)); } catch (e) {}
+      st.style.color = '#FFD54F'; st.textContent = 'Invoice ready for Print/PDF (Cloud sync pending SQL run).';
+      renderPreview();
+    }
+  });
+
+  function triggerPrint(modeClass) {
+    document.body.classList.remove('thermal-80', 'thermal-58');
+    if (modeClass) document.body.classList.add(modeClass);
+    renderPreview();
+    window.print();
+    setTimeout(function () { document.body.classList.remove('thermal-80', 'thermal-58'); }, 800);
+  }
+  document.getElementById('printA4Btn').addEventListener('click', function () { triggerPrint(''); });
+  document.getElementById('print80Btn').addEventListener('click', function () { triggerPrint('thermal-80'); });
+  document.getElementById('print58Btn').addEventListener('click', function () { triggerPrint('thermal-58'); });
+
+  (async function init() {
+    if (isDemo) {
+      openBillingMode({
+        partner_code: 'DEMO-PARTNER', service_mode: '2W', garage_name: 'Demo Verified Partner Garage',
+        garage_address: 'Manikonda, Alkapur Township, Hyderabad 500089', partner_phone: '8333084261',
+        gstin: '', gst_enabled: false, plan_tier: 'temporary_free', signature_data: ''
+      });
+      return;
+    }
+    var remote = await sbRpc('get_partner_profile', { p_partner_code: partnerCode });
+    if (remote && remote.ok && remote.profile) {
+      try { localStorage.setItem('cc_partner_profile_' + partnerCode, JSON.stringify(remote.profile)); } catch (e) {}
+      fillProfileForm(remote.profile);
+      openBillingMode(remote.profile);
+      return;
+    }
+    try {
+      var cached = JSON.parse(localStorage.getItem('cc_partner_profile_' + partnerCode) || 'null');
+      if (cached && cached.garage_name) {
+        fillProfileForm(cached);
+        openBillingMode(cached);
+        return;
+      }
+    } catch (e) {}
+    renderItemsEditor();
+    refreshStats().then(renderPreview);
+  })();
+
+  function fillProfileForm(pr) {
+    document.getElementById('profMode').value = pr.service_mode === '4W' ? '4W' : '2W';
+    document.getElementById('profGarage').value = pr.garage_name || '';
+    document.getElementById('profAddress').value = pr.garage_address || '';
+    document.getElementById('profPhone').value = pr.partner_phone || '';
+    document.getElementById('profGstin').value = pr.gstin || '';
+    document.getElementById('profGstOn').checked = Boolean(pr.gst_enabled);
+    if (pr.signature_data) sigDataUrl = pr.signature_data;
+  }
+})();
+</script>
+</body>
+</html>
